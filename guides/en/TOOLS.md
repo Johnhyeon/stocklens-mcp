@@ -404,6 +404,22 @@ Chart condition screening. Moving-average convergence, bullish/bearish alignment
 - `refine="60m"` narrows with daily bars first, then re-checks the leaders on intraday bars (broker connection required; takes minutes)
 - Excludes by default: administrative-issue stocks, preferred shares, halted, SPACs, REITs, caution/warning/danger designations, and market cap under KRW 100 billion, and reports what was excluded
 - Condition definitions match Kiwoom's condition search
+- Also covers common broker-screen conditions: a signal bar within N bars (`event_within`, with its change %, volume vs. the previous day, and where price is now vs. that bar), several MAs at once (`above_mas="5,200"`), candles (`candle`: long bull, lower shadow, hammer, doji, gap up, ...), consecutive up/down candles, an open gapping over an MA (`gap_over_ma`), slow stochastic (`stoch`), DMI/ADX (`dmi`, `adx_min`), Ichimoku (`ichimoku`: above cloud, conversion-line cross, ...), a market-cap ceiling (`market_cap_max`), trading value (`turnover_min`, KRW 100M, estimated as close × volume), disparity (`disparity_min`/`max`), Bollinger position and width (`bollinger`, `bb_width_max`), highs on the high price (`new_high_basis="고가"`), conditions N bars ago (`prev_bars` + `prev_conditions`), and limit-up history (`event_min_ago`, `event_none_before` for a first limit-up)
+- Weekly, investor-flow and financial filters in the same call: `weekly_conditions` (e.g. weekly bullish alignment), foreign/institutional consecutive net-buy days and N-day net buying in KRW 100M, and financials (`per_max`/`pbr_max` on the current price, `roe_min`, `debt_ratio_max`, `op_margin_min`, `sales_growth_min`). Financial filters work for today's screen only; flow filters in backtests cover roughly the last 250 trading days
+- Closes used in calculations are regular-session (15:30) closes; Naver daily closes after 2026-09-14 are 20:00 after-market prices and are replaced
+- With `after_days`, it runs the same conditions on every trading day of the past ~4 years and reports, for days the condition newly matched, the share of up / flat / down moves and the median return N trading days later, next to an "any day" baseline
+- `split_by` compares groups: `이평위치` (close above/below an MA), `이평지지` (held above an MA for a few days after the signal), `배열` (MA alignment), `거래량` (volume multiple). Thresholds: `up_pct` / `down_pct` (default ±5%)
+
+#### `find_similar_chart`
+Similar chart search. Finds past windows whose daily close path resembles a stock's recent (or chosen) window, in that stock's own history and across the top stocks by market cap over ~4 years, then reports what happened next (up / flat / down shares and medians). No broker connection needed.
+- `code`, `end_date`, `window` (bars, default 20), `scope` (`시장` market / `종목` same stock), `after_days` (default 20), `min_corr` (default 0.8)
+- Similarity is the correlation of the close paths; only windows whose range is 0.5–2x the template's are kept
+- From a chart screenshot, Claude reads the name and date and passes them here. Daily bars only
+- `anchor_date`, `bars_before`, `bars_after`: find spots like the N bars around a chosen day (e.g. a buy date)
+- Searches the top stocks by market cap first; `small_caps=True` then widens to small caps, skipping what was already searched and adding to the results
+- `conditions`: anchor-bar conditions. Keeps only matches whose anchor bar also meets `screen_chart` conditions (e.g. `"above_ma=240"`, `"above_ma=20, volume_ratio_min=2"`). Same rules as `screen_chart`; a 'condition-only days' row is added for comparison
+- Results also go to the [찾은 자리] (found spots) tab in LeetKit Chart
+- Past records only; not a forecast
 
 #### `get_move_context`
 Why did it move today. Price, volume multiple, articles, exchange filings and broker reports in time order. It does not judge the cause; it lays out facts by time. Zero filings does not mean no news. A failing source is marked "lookup failed" while the rest still returns.
