@@ -394,7 +394,9 @@ One-shot status: version, license, KR/US market state, recent successes and fail
 #### `watchlist`
 "My stocks" list: view, add, remove, clear. Shared by all three LeetKit Lenses. Pass the `codes` from `list` straight into `get_multi_stocks` / `get_flow_batch` / `get_indicators_bulk`.
 - `action`: "list" (default) / "add" / "remove" / "clear"
-- `query`: stock name or 6-digit code for add/remove
+- `query`: stock name or 6-digit code for add/remove; several stocks separated by commas
+- `list_name`: list name (the same as a LeetKit Chart watchlist tab). Adding several stocks without one asks which list first. Limits: 50 per list, 300 in total
+- Adding records the time and current price; `list` shows date added, price added, current price, change since added and the highest daily high since added
 
 ### Korean stocks
 
